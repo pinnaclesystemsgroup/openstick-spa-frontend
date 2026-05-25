@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenStick ISOBUS Telemetry Hub</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <style>
+        body { background-color: #0f172a; color: #f8fafc; font-family: system-ui, sans-serif; }
+        .card-custom { background-color: #1e293b; border: 1px solid #334155; border-radius: 0.5rem; }
+        .status-indicator { height: 12px; width: 12px; border-radius: 50%; display: inline-block; }
+        .metric-value { font-size: 2.5rem; font-weight: 700; color: #38bdf8; }
+        .animate-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark bg-dark border-bottom border-secondary mb-4">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1 d-flex align-items-center">
+                <span class="status-indicator bg-success me-2 animate-pulse"></span>
+                OpenStick ISOBUS Gateway Manager
+            </span>
+            <span class="badge bg-secondary px-3 py-2">Source Address: 0x80</span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="row g-4">
+            
+            <div class="col-md-4">
+                <div class="card p-4 card-custom h-100">
+                    <h6 class="text-secondary text-uppercase tracking-wider small mb-3">Protocol Engine Status</h6>
+                    <div class="mb-2">Interface Target: <strong class="text-white">can0</strong></div>
+                    <div class="mb-2">Claimed SA Handle: <strong class="text-warning">0x80</strong></div>
+                    <div class="mb-0">Network Bus Load: <strong id="lblBusLoad" class="text-white">-- %</strong></div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card p-4 card-custom h-100">
+                    <h6 class="text-secondary text-uppercase tracking-wider small mb-3">Engine Speed</h6>
+                    <div id="valEngineSpeed" class="metric-value">--</div>
+                    <span class="text-muted small">RPM (J1939 ISOBUS Stream)</span>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card p-4 card-custom h-100">
+                    <h6 class="text-secondary text-uppercase tracking-wider small mb-3">Ground Velocity</h6>
+                    <div id="valGroundSpeed" class="metric-value">--</div>
+                    <span class="text-muted small">km/h (Wheel Speed Sensor)</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Smoothly fetch API parameters without structural page refreshing
+        async function runTelemetryPoll() {
+            try {
+                const res = await fetch('/api/telemetry');
+                const data = await res.json();
+                
+                // Inject the live properties directly into the DOM tree
+                document.getElementById('lblBusLoad').innerText = `${data.networkStats.busLoadPercentage}%`;
+                document.getElementById('valEngineSpeed').innerText = data.machineryMetrics.engineSpeedRpm;
+                document.getElementById('valGroundSpeed').innerText = data.machineryMetrics.groundSpeedKmph;
+            } catch (err) {
+                console.error("⚠️ Error querying telemetry backend worker loop:", err);
+            }
+        }
+
+        // Continually loop the background fetch worker loop every 1000ms
+        setInterval(runTelemetryPoll, 1000);
+        window.addEventListener('DOMContentLoaded', runTelemetryPoll);
+    </script>
+</body>
+</html>
+

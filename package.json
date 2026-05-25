@@ -1,0 +1,25 @@
+{
+  "name": "openstick-spa-frontend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pinnaclesystemsgroup/openstick-spa-frontend.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/pinnaclesystemsgroup/openstick-spa-frontend/issues"
+  },
+  "homepage": "https://github.com/pinnaclesystemsgroup/openstick-spa-frontend#readme",
+  "dependencies": {
+    "admin-lte": "^4.0.0",
+    "bootstrap": "^5.3.8",
+    "express": "^5.2.1"
+  }
+}
